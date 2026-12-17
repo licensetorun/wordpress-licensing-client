@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- Native **WordPress theme** support (`'type' => 'theme'`) with associative-array
+  update payloads and **Appearance → `<Item> License`** menu registration.
+- WordPress 5.8+ `Update URI` filters (`update_plugins_{$host}` and
+  `update_themes_{$host}`) to prevent WordPress.org slug collisions.
+- `no_update` transient population so WordPress 5.5+ **Enable auto-updates**
+  toggles appear even when already on the latest version.
+- On-demand signed download URL refresh via `upgrader_package_options` and
+  versioned zip folder normalization via `upgrader_source_selection`.
+- Built-in cached `is_valid()` helper that clears on activate/deactivate/swap
+  and never caches transient network errors.
+- WordPress Multisite network-activation support (`network_admin_menu`,
+  `get_site_option`, `get_site_transient`, `network_home_url`).
+- Real admin error/success notices, expiry date, and seat usage display on the
+  settings screen, plus optional `allow_local` dev-domain exemption.
+- Collision-safe `Licensetorun_Client_V1` class name (keeping `Licensing_Client`
+  as a backward-compatible alias).
+
+### Fixed
+- Prevented duplicate `/update` API requests per page load via request-level and
+  transient caching (still bypassed on `?force-check=1`).
+
 ## [1.0.0] - 2026-06-17
 
 Initial release.
@@ -24,5 +48,6 @@ Initial release.
 - Complete installable sample plugin under `sample-plugin/` to rename and build
   on.
 
-[Unreleased]: https://github.com/licensetorun/wordpress-licensing-client/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/licensetorun/wordpress-licensing-client/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/licensetorun/wordpress-licensing-client/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/licensetorun/wordpress-licensing-client/releases/tag/v1.0.0

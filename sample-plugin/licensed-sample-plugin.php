@@ -2,7 +2,8 @@
 /**
  * Plugin Name:       Licensed Sample Plugin
  * Plugin URI:        https://licensetorun.com
- * Description:        A complete starting point showing license activation and auto-updates via Licensetorun.com. Rename it and drop your own code into the gated section.
+ * Update URI:        https://licensetorun.com
+ * Description:       A complete starting point showing license activation and auto-updates via Licensetorun.com. Rename it and drop your own code into the gated section.
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
@@ -12,11 +13,12 @@
  *
  * HOW TO MAKE THIS YOUR OWN
  * -------------------------
- * 1. Rename this folder + file and update the header above.
- * 2. Set LSP_API_BASE and LSP_PRODUCT_ID below (Product page → "public id" in the dashboard).
+ * 1. Rename this folder + file and update the header above. Keep `Update URI`
+ *    set to your licensing server URL so WordPress.org can never overwrite your plugin.
+ * 2. Set LSP_API_BASE and LSP_PRODUCT_ID below (Product → Integration tab).
  * 3. Bump 'version' here and in the header on every release; publish the matching
  *    release in the dashboard and customers auto-update from WP admin.
- * 4. Put your real premium logic inside lsp_is_licensed() checks.
+ * 4. Put your real premium logic inside lsp_licensing()->is_valid() checks.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,13 +36,15 @@ require_once __DIR__ . '/includes/class-licensing-client.php';
 
 /**
  * Boot the licensing client. It adds a "Settings → Licensed Sample Plugin License"
- * page, activates the site, and wires WordPress's update system to your releases.
+ * page, activates the site, and wires WordPress's native auto-update system to your releases.
+ *
+ * @return Licensetorun_Client_V1
  */
 function lsp_licensing() {
 	static $client = null;
 
 	if ( null === $client ) {
-		$client = new Licensing_Client(
+		$client = new Licensetorun_Client_V1(
 			array(
 				'api_base'    => LSP_API_BASE,
 				'product_id'  => LSP_PRODUCT_ID,
@@ -56,22 +60,12 @@ function lsp_licensing() {
 add_action( 'plugins_loaded', 'lsp_licensing' );
 
 /**
- * Is this site licensed right now? Cached for an hour so it's cheap to call.
+ * Convenience wrapper over the SDK's built-in cached validation check.
  *
  * @return bool
  */
 function lsp_is_licensed() {
-	$cached = get_transient( 'lsp_license_valid' );
-	if ( false !== $cached ) {
-		return '1' === $cached;
-	}
-
-	$result = lsp_licensing()->validate();
-	$valid  = ! empty( $result['ok'] );
-
-	set_transient( 'lsp_license_valid', $valid ? '1' : '0', HOUR_IN_SECONDS );
-
-	return $valid;
+	return lsp_licensing()->is_valid();
 }
 
 /* ----------------------------------------------------------------------------
